@@ -24,9 +24,14 @@ class Connection(CapacityResource):
         return self.max_link_capacity
 
     @property
+    def name(self) -> str:
+        """Return the connection name as written in the map: 'a-b'."""
+        return f"{self.zone_a.name}-{self.zone_b.name}"
+
+    @property
     def label(self) -> str:
         """Return the link name, used in error messages."""
-        return f"connection {self.zone_a.name}-{self.zone_b.name}"
+        return f"connection {self.name}"
 
     def other(self, zone: Zone) -> Zone:
         """Given one endpoint, return the opposite one.

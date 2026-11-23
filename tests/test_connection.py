@@ -63,3 +63,23 @@ def test_other_rejects_foreign_zone() -> None:
     connection = make_connection()
     with pytest.raises(ValueError):
         connection.other(make_zone("c"))
+
+
+def test_name_is_the_map_name_in_file_order() -> None:
+    connection = make_connection()
+    assert connection.name == "a-b"
+    assert connection.label == "connection a-b"
+
+
+def test_reset_empties_zone_and_connection() -> None:
+    connection = make_connection(capacity=3)
+    zone = make_zone("z")
+    for resource in (connection, zone):
+        resource.enter(1)
+    connection.enter(2)
+    connection.reset()
+    zone.reset()
+    assert connection.occupancy == 0
+    assert zone.occupancy == 0
+    zone.enter(1)
+    assert zone.occupancy == 1

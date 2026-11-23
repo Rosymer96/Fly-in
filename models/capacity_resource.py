@@ -56,3 +56,7 @@ class CapacityResource(ABC):
             drone_id: id of the drone leaving.
         """
         self._occupants.discard(drone_id)
+
+    def reset(self) -> None:
+        """Remove every drone, leaving the resource empty."""
+        self._occupants.clear()
