@@ -186,3 +186,20 @@ def test_table_shows_the_plan(tmp_path: FilePath) -> None:
     assert planner.table.zone_usage(mid, 1) == 1
     assert planner.table.zone_usage(mid, 2) == 1
     assert planner.table.zone_usage(mid, 3) == 0
+
+
+def test_no_drone_visits_the_same_zone_twice_on_the_provided_maps() -> None:
+    maps_dir = FilePath(__file__).parent.parent / "maps"
+    map_files = sorted(maps_dir.glob("*/*.txt"))
+    if not map_files:
+        pytest.skip("no maps folder")
+    offenders: list[str] = []
+    for map_file in map_files:
+        graph, nb_drones = MapParser().parse(str(map_file))
+        for number, path in enumerate(Planner(graph, nb_drones).plan_all(), 1):
+            visited = [path.origin.name] + [
+                move.destination.name for move in path.moves
+            ]
+            if len(visited) != len(set(visited)):
+                offenders.append(f"{map_file.name}: D{number}")
+    assert offenders == []

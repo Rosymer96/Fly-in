@@ -10,9 +10,10 @@ from .reservation_table import ReservationTable
 
 # A search state: (zone name, turn at whose end the drone is there).
 State = tuple[str, int]
-# A heap entry: (turn, -priority zones crossed, tie-breaker, zone,
-# previous state, move that led here or None if the drone waited).
-Entry = tuple[int, int, int, Zone, State | None, Move | None]
+# A heap entry: (turn, cost of the moves made, -priority zones crossed,
+# tie-breaker, zone, previous state, move that led here or None if the
+# drone waited).
+Entry = tuple[int, int, int, int, Zone, State | None, Move | None]
 
 
 class PlanningError(Exception):
@@ -53,11 +54,13 @@ class Planner:
         The search is a Dijkstra over (zone, turn) states. A drone may
         wait in its zone or move along a connection; both are accepted
         only if the reservation table says they fit. Among paths with
-        the same arrival turn, the one crossing more priority zones
-        wins. The search is cut at ``latest arrival + 2 * zones``: once
-        every planned drone has arrived the network is empty, and a
-        lone drone needs at most 2 turns per zone, so a reachable end
-        is always found inside that limit.
+        the same arrival turn, the one whose moves cost less wins, so a
+        drone waits instead of making a useless detour; if the cost is
+        also equal, the one crossing more priority zones wins. The
+        search is cut at ``latest arrival + 2 * zones``: once every
+        planned drone has arrived the network is empty, and a lone
+        drone needs at most 2 turns per zone, so a reachable end is
+        always found inside that limit.
 
         Returns:
             The path, or None if the end cannot be reached in time.
@@ -66,12 +69,13 @@ class Planner:
         end = self._graph.end
         tie = count()
         heap: list[Entry] = [
-            (0, 0, next(tie), self._graph.start, None, None)
+            (0, 0, 0, next(tie), self._graph.start, None, None)
         ]
         visited: dict[State, tuple[State | None, Move | None]] = {}
 
         while heap:
-            turn, neg_priority, _, zone, previous, move = heapq.heappop(heap)
+            entry = heapq.heappop(heap)
+            turn, cost, neg_priority, _, zone, previous, move = entry
             state: State = (zone.name, turn)
             if state in visited:
                 continue
@@ -82,7 +86,8 @@ class Planner:
             if turn + 1 <= limit and self._table.is_zone_free(zone, turn + 1):
                 heapq.heappush(
                     heap,
-                    (turn + 1, neg_priority, next(tie), zone, state, None),
+                    (turn + 1, cost, neg_priority, next(tie), zone, state,
+                     None),
                 )
             for connection in self._graph.neighbors(zone):
                 destination = connection.other(zone)
@@ -96,6 +101,7 @@ class Planner:
                 bonus = 1 if destination.zone_type is ZoneType.PRIORITY else 0
                 heapq.heappush(heap, (
                     candidate.arrival_turn,
+                    cost + candidate.cost,
                     neg_priority - bonus,
                     next(tie),
                     destination,
