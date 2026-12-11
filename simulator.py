@@ -98,7 +98,12 @@ class Simulator:
             move.connection.leave(drone.id)
             move.destination.enter(drone.id)
         zones = tuple(
-            ResourceUsage(zone.name, zone.occupancy, zone.capacity)
+            ResourceUsage(
+                zone.name,
+                zone.occupancy,
+                zone.capacity,
+                tuple(sorted(zone.occupants)),
+            )
             for zone in self._graph.zones.values()
         )
 

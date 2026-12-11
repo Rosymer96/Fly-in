@@ -102,14 +102,14 @@ def test_zone_usage_is_measured_at_the_end_of_the_turn(
     tmp_path: FilePath,
 ) -> None:
     reports = simulate(build(tmp_path, 2, LINE), 2)
-    assert usage(reports[0].zones, "m") == ResourceUsage("m", 1, 1)
+    assert usage(reports[0].zones, "m") == ResourceUsage("m", 1, 1, (1,))
     assert usage(reports[1].zones, "m").used == 1
     assert usage(reports[2].zones, "m").used == 0
 
 
 def test_start_zone_empties_as_drones_leave(tmp_path: FilePath) -> None:
     reports = simulate(build(tmp_path, 2, LINE), 2)
-    assert usage(reports[0].zones, "s") == ResourceUsage("s", 1, None)
+    assert usage(reports[0].zones, "s") == ResourceUsage("s", 1, None, (2,))
     assert usage(reports[1].zones, "s").used == 0
 
 
@@ -117,9 +117,22 @@ def test_end_zone_counts_a_drone_only_in_its_arrival_turn(
     tmp_path: FilePath,
 ) -> None:
     reports = simulate(build(tmp_path, 2, LINE), 2)
-    assert usage(reports[1].zones, "e") == ResourceUsage("e", 1, None)
+    assert usage(reports[1].zones, "e") == ResourceUsage("e", 1, None, (1,))
     assert usage(reports[2].zones, "e").used == 1
     assert usage(reports[0].zones, "e").used == 0
+
+
+def test_waiting_drone_is_listed_in_its_zone_but_not_in_movements(
+    tmp_path: FilePath,
+) -> None:
+    reports = simulate(build(tmp_path, 2, LINE), 2)
+    assert [m.drone_id for m in reports[0].movements] == [1]
+    assert usage(reports[0].zones, "s").drones == (2,)
+
+
+def test_zone_drones_are_sorted_by_id(tmp_path: FilePath) -> None:
+    reports = simulate(build(tmp_path, 3, LINE), 3)
+    assert usage(reports[0].zones, "s").drones == (2, 3)
 
 
 def test_run_can_be_repeated(tmp_path: FilePath) -> None:

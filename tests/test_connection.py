@@ -71,6 +71,16 @@ def test_name_is_the_map_name_in_file_order() -> None:
     assert connection.label == "connection a-b"
 
 
+def test_occupants_is_a_copy_of_the_drones_inside() -> None:
+    connection = make_connection(capacity=3)
+    connection.enter(2)
+    connection.enter(1)
+    assert connection.occupants == frozenset({1, 2})
+    assert isinstance(connection.occupants, frozenset)
+    connection.leave(1)
+    assert connection.occupants == frozenset({2})
+
+
 def test_reset_empties_zone_and_connection() -> None:
     connection = make_connection(capacity=3)
     zone = make_zone("z")

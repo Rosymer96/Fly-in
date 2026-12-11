@@ -9,10 +9,22 @@ class Movement:
         drone_id: identifier of the drone (printed as D<id>).
         target: the destination zone name, or the connection name if the
             drone is still in flight towards a restricted zone.
+        zone: name of the zone the drone is heading to (equal to
+            `target` when it arrives in this turn).
     """
 
     drone_id: int
     target: str
+    zone: str
+
+    @property
+    def in_flight(self) -> bool:
+        """Return whether the drone is still on a connection.
+
+        Returns:
+            True if `target` is a connection name, not the zone.
+        """
+        return self.target != self.zone
 
 
 @dataclass(frozen=True)
@@ -23,11 +35,14 @@ class ResourceUsage:
         name: zone name, or connection name ('a-b').
         used: number of drones using it.
         capacity: the limit, or None if the resource is unlimited.
+        drones: ids of the drones using it, sorted (empty if not
+            recorded).
     """
 
     name: str
     used: int
     capacity: int | None
+    drones: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)

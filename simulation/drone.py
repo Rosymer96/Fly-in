@@ -49,7 +49,8 @@ class Drone:
         """
         for move in self._path.moves:
             if turn in move.link_turns:
+                destination = move.destination.name
                 if turn == move.arrival_turn:
-                    return Movement(self._id, move.destination.name)
-                return Movement(self._id, move.connection.name)
+                    return Movement(self._id, destination, destination)
+                return Movement(self._id, move.connection.name, destination)
         return None

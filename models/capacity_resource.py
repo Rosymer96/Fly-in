@@ -29,6 +29,15 @@ class CapacityResource(ABC):
         """Return how many drones are using the resource right now."""
         return len(self._occupants)
 
+    @property
+    def occupants(self) -> frozenset[int]:
+        """Return the ids of the drones using the resource right now.
+
+        Returns:
+            A read-only copy: changing it does not change the resource.
+        """
+        return frozenset(self._occupants)
+
     def has_capacity(self) -> bool:
         """Return whether one more drone can use the resource right now."""
         return self.capacity is None or self.occupancy < self.capacity

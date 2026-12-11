@@ -8,13 +8,15 @@ class CliArguments:
     To add an option, declare it in `parse` and expose it as a property.
     """
 
-    def __init__(self, map_path: str) -> None:
+    def __init__(self, map_path: str, plain: bool = False) -> None:
         """Store the parsed options.
 
         Args:
             map_path: path of the map file to simulate.
+            plain: print only the subject's output lines, no colors.
         """
         self._map_path: str = map_path
+        self._plain: bool = plain
 
     @property
     def map_path(self) -> str:
@@ -24,6 +26,15 @@ class CliArguments:
             The path given on the command line.
         """
         return self._map_path
+
+    @property
+    def plain(self) -> bool:
+        """Return whether the plain output was requested.
+
+        Returns:
+            True if ``--plain`` was given.
+        """
+        return self._plain
 
     @classmethod
     def parse(cls, argv: Sequence[str]) -> "CliArguments":
@@ -43,5 +54,11 @@ class CliArguments:
             description="Route drones through a network of zones.",
         )
         parser.add_argument("map_path", help="path of the map file")
+        parser.add_argument(
+            "--plain",
+            action="store_true",
+            help="print only the movement lines, without colors or the "
+            "zone block",
+        )
         namespace = parser.parse_args(argv)
-        return cls(str(namespace.map_path))
+        return cls(str(namespace.map_path), bool(namespace.plain))

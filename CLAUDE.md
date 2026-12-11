@@ -93,7 +93,6 @@ Fuente: fly-in.subject.pdf v1.6. "p." = página del PDF (no la impresa).
 5. Antes de proponer un cambio, comprueba que cumple las reglas de este archivo (mypy, flake8, comentarios en inglés, etc.).
 
 ## Eficiencia
-- Lee el PDF una sola vez, en este paso. No lo vuelvas a leer salvo que yo lo pida; usa este archivo.
 - Trabaja solo con los archivos y líneas que yo indique con @. No explores el resto del repo sin preguntarme.
 - Respuestas concisas: muéstrame solo lo que cambia (diff), no archivos completos ni código que no se modifica.
 - Antes de ejecutar comandos largos o de leer varios archivos, dime el plan en 3 líneas y espera mi aprobación.
